@@ -2,14 +2,6 @@
 
 給《流亡黯道 2》交易聯盟玩家使用的 Windows 64 位元掉落過濾器。基於 NeverSink 的模板，支援流派偏好、嚴格度、配色、自訂音效和本機行情追蹤。
 
-## 免責聲明
-
-AnonFilter 為玩家獨立開發的免費社群工具，與 Grinding Gear Games、NeverSink、FilterBlade 及 poe.ninja 均無官方合作或隸屬關係。
-
-本工具提供的物價資訊及掉落物分級僅供參考。市場波動、資料延遲、遊戲改版及過濾規則的限制，皆可能導致估價偏差或有價值的物品遭到隱藏。
-
-程式會依照使用者設定更新本機過濾器。使用前請備份重要檔案，並於更新後確認過濾結果符合需求。開發者不保證資料完整或判斷完全準確，請使用者自行評估並承擔使用風險。
-
 ## 下載與使用
 
 1. 到 [Releases](https://github.com/CYLee-Yoyo/AnonFilter/releases/latest) 找最新正式版，下載檔名結尾為 `-win64.zip` 的壓縮檔。沒有正式版時請先等待發布。
@@ -57,3 +49,10 @@ AnonFilter 為玩家獨立開發的免費社群工具，與 Grinding Gear Games�
 - 自動更新後的程式在 `%LOCALAPPDATA%\AnonFilter\versions`。已啟用登入啟動時會切換至新版，手動啟動者請從新版本的資料夾開啟程式。
 - 這是獨立的社群工具。[NeverSink 原始模板](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2/tree/8d52bb0f8c2134739cc06bf99bd8d16dda0f1941)的授權說明隨下載包提供。
 
+## 免責聲明
+
+AnonFilter 為玩家獨立開發的免費社群工具，與 Grinding Gear Games、NeverSink、FilterBlade 及 poe.ninja 均無官方合作或隸屬關係。
+
+本工具提供的物價資訊及掉落物分級僅供參考。市場波動、資料延遲、遊戲改版及過濾規則的限制，皆可能導致估價偏差或有價值的物品遭到隱藏。
+
+程式會依照使用者設定更新本機過濾器。使用前請備份重要檔案，並於更新後確認過濾結果符合需求。開發者不保證資料完整或判斷完全準確，請使用者自行評估並承擔使用風險。
