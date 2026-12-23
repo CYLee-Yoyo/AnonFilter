@@ -1,0 +1,64 @@
+name: Daily NeverSink PoE2 check
+on:
+  schedule:
+    - cron: '37 20 * * *'
+  workflow_dispatch:
+
+# No checkout, secrets, publisher key, or repository writes.
+permissions:
+  contents: read
+
+jobs:
+  check:
+    if: github.repository == 'CYLee-Yoyo/AnonFilter' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Inspect the official stable release and all 63 filters
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -I - <<'PY'
+          import io, json, os, re, subprocess, urllib.request, zipfile
+          api = 'repos/NeverSinkDev/NeverSink-Filter-for-PoE2'
+          def get(path):
+              return json.loads(subprocess.check_output(['gh', 'api', path]))
+          release = get(api+'/releases/latest')
+          tag = release['tag_name']
+          if release['draft'] or release['prerelease'] or not re.fullmatch(r'v?[0-9]+\.[0-9]+\.[0-9]+[a-z]?', tag):
+              raise ValueError('Unexpected release')
+          ref = get(api+'/git/ref/tags/'+tag)['object']
+          if ref['type']=='tag':
+              ref = get(api+'/git/tags/'+ref['sha'])['object']
+          sha = ref['sha']
+          if ref['type']!='commit' or not re.fullmatch('[0-9a-f]{40}',sha):
+              raise ValueError('Not a commit')
+          url = 'https://codeload.github.com/NeverSinkDev/NeverSink-Filter-for-PoE2/zip/'+sha
+          with urllib.request.urlopen(url,timeout=45) as r:
+              buf = r.read(16*1024*1024+1)
+          if len(buf)>16*1024*1024:
+              raise ValueError('Archive too large')
+          folders = 'DEFAULT AURA COBALT DARKMODE MYTHIC NEBULA SUNPRISM VAAL ZEN'.split()
+          levels = 'SOFT REGULAR SEMI-STRICT STRICT VERY-STRICT UBER-STRICT UBER-PLUS-STRICT'.split()
+          with zipfile.ZipFile(io.BytesIO(buf)) as z:
+              prefix = 'NeverSink-Filter-for-PoE2-'+sha+'/'
+              if len(set(z.namelist()))!=len(z.namelist()) or prefix+'LICENSE' not in z.namelist():
+                  raise ValueError('Duplicate files or missing license')
+              for style in folders:
+                  for n,level in enumerate(levels):
+                      folder,tail = ('','') if style=='DEFAULT' else ('(STYLE) '+style+'/', ' ('+style.lower()+') ')
+                      path = prefix+folder+"NeverSink's filter 2 - "+str(n)+'-'+level+tail+'.filter'
+                      if not 50000 < z.getinfo(path).file_size < 1500000:
+                          raise ValueError('Unexpected template size')
+                      text = z.read(path).decode('utf-8-sig')
+                      fields = dict(re.findall(r'^# (VERSION|TYPE|STYLE):[ \t]+(\S+)',text,re.M))
+                      if fields != dict(VERSION=tag.lstrip('v'), TYPE=str(n)+'-'+level, STYLE=style):
+                          raise ValueError('Template identity mismatch')
+          with open(os.environ['GITHUB_OUTPUT'],'a') as f:
+              print('source='+tag+' '+sha,file=f)
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              print('Checked 63 official PoE2 templates at',tag,sha+'. Local compatibility and signing are separate.',file=f)
+          PY
+      - name: Verified ${{ steps.check.outputs.source }}
+        run: echo "Ready for local compatibility tests"
